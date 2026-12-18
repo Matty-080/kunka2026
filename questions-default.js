@@ -1,212 +1,5 @@
 window.DEFAULT_QUIZZES = [
   {
-    "id": "v1",
-    "name": "Verze 1",
-    "description": "Původních 20 otázek.",
-    "questions": [
-      {
-        "text": "Místní hradu na Kunětické hoře neřeknou jinak než „Kunka“. Který šlechtický rod ho nechal přestavět do dnešní podoby?",
-        "options": [
-          "Rožmberkové",
-          "Pernštejnové",
-          "Valdštejnové"
-        ],
-        "correct": 1,
-        "note": "Vilém z Pernštejna nechal hrad na přelomu 15. a 16. století přestavět na reprezentativní sídlo. Z věže je vidět široko daleko po Polabí."
-      },
-      {
-        "text": "Velká pardubická patří k nejtěžším překážkovým dostihům v Evropě. Ve kterém roce se běžel její první ročník?",
-        "options": [
-          "1874",
-          "1899",
-          "1921"
-        ],
-        "correct": 0,
-        "note": "První ročník se běžel v listopadu 1874 a od té doby patří k nejslavnějším steeplechase dostihům světa."
-      },
-      {
-        "text": "Jak se jmenuje nejobávanější a nejslavnější překážka Velké pardubické?",
-        "options": [
-          "Irská lavice",
-          "Velký vodní příkop",
-          "Taxisův příkop"
-        ],
-        "correct": 2,
-        "note": "Taxisův příkop nese jméno šlechtického rodu Taxisů. Irská lavice i Velký vodní příkop na trati opravdu jsou – ale legendou je právě Taxis."
-      },
-      {
-        "text": "Kolikrát vyhrál Josef Váňa Velkou pardubickou jako žokej?",
-        "options": [
-          "5×",
-          "8×",
-          "11×"
-        ],
-        "correct": 1,
-        "note": "Je absolutním rekordmanem dostihu. Poslední vítězství v sedle slavil v roce 2011, kdy mu bylo 59 let."
-      },
-      {
-        "text": "Pardubický rodák Jan Kašpar se v roce 1911 zapsal do historie prvním dálkovým letem v Čechách. Kudy vedl?",
-        "options": [
-          "Z Pardubic do Prahy",
-          "Z Pardubic do Vídně",
-          "Z Chuchle do Pardubic"
-        ],
-        "correct": 0,
-        "note": "13. května 1911 uletěl zhruba 121 km za 92 minut a přistál na Velké Chuchli. Pardubice jsou dodnes hrdé na svou leteckou tradici."
-      },
-      {
-        "text": "Odkud pochází název světoznámé plastické trhaviny Semtex?",
-        "options": [
-          "Ze zkratky „semi-textilní výbušnina“",
-          "Z pardubické městské části Semtín",
-          "Z příjmení chemika Josefa Semtera"
-        ],
-        "correct": 1,
-        "note": "Semtex vznikl v 60. letech ve Výzkumném ústavu průmyslové chemie v Semtíně a proslavil se po celém světě – ne vždy dobře."
-      },
-      {
-        "text": "Co je pardubická Zlatá přilba?",
-        "options": [
-          "Dostih pro mladé koně",
-          "Plochodrážní závod motocyklů",
-          "Hokejový turnaj juniorů"
-        ],
-        "correct": 1,
-        "note": "Zlatá přilba je speedwayový závod, který se v Pardubicích jezdí od roku 1929 a patří k nejstarším svého druhu na světě."
-      },
-      {
-        "text": "Kde se narodil legendární hokejový brankář Dominik Hašek?",
-        "options": [
-          "Litvínov",
-          "Kladno",
-          "Pardubice"
-        ],
-        "correct": 2,
-        "note": "Narodil se v roce 1965 v Pardubicích a v pardubickém dresu začínal – v nejvyšší soutěži chytal už jako šestnáctiletý."
-      },
-      {
-        "text": "Kolikrát slavil pardubický hokej titul mistra nejvyšší soutěže?",
-        "options": [
-          "2×",
-          "6×",
-          "9×"
-        ],
-        "correct": 1,
-        "note": "Pardubice slavily titul v letech 1973, 1987, 1989, 2005, 2010 a 2012."
-      },
-      {
-        "text": "Osada Ležáky na Chrudimsku byla v červnu 1942 vypálena nacisty. Co se ukrývalo v ležáckém mlýně?",
-        "options": [
-          "Gabčík a Kubiš po atentátu",
-          "Vysílačka Libuše",
-          "Sklad zbraní odboje"
-        ],
-        "correct": 1,
-        "note": "Vysílačka Libuše patřila parašutistům z výsadku Silver A a udržovala spojení s Londýnem. Ležáky už nikdy nebyly obnoveny."
-      },
-      {
-        "text": "Která hora je nejvyšším bodem Pardubického kraje?",
-        "options": [
-          "Sněžka",
-          "Králický Sněžník",
-          "Lysá hora"
-        ],
-        "correct": 1,
-        "note": "Králický Sněžník měří 1424 m. Sněžka leží v Královéhradeckém kraji, Lysá hora v Moravskoslezském."
-      },
-      {
-        "text": "Oskar Schindler zachránil za války přes tisíc Židů. Kde se narodil?",
-        "options": [
-          "Brno",
-          "Svitavy",
-          "Krakov"
-        ],
-        "correct": 1,
-        "note": "Narodil se v roce 1908 ve Svitavách. V Krakově měl za války továrnu a jeho příběh zfilmoval Steven Spielberg."
-      },
-      {
-        "text": "Skladatel Bohuslav Martinů se narodil v Poličce na dost neobvyklém místě. Kde?",
-        "options": [
-          "Ve věži kostela",
-          "V zámecké konírně",
-          "Ve vlaku na nádraží"
-        ],
-        "correct": 0,
-        "note": "Jeho otec byl obuvník a zároveň věžník, rodina bydlela v místnosti na ochozu kostela sv. Jakuba."
-      },
-      {
-        "text": "Kde se narodil Bedřich Smetana?",
-        "options": [
-          "Pardubice",
-          "Litomyšl",
-          "Polička"
-        ],
-        "correct": 1,
-        "note": "Smetana se narodil v roce 1824 v Litomyšli, v budově tamního pivovaru, kde jeho otec působil jako sládek."
-      },
-      {
-        "text": "Hřebčín v Kladrubech nad Labem je od roku 2019 na seznamu UNESCO. Jaké plemeno se tu chová?",
-        "options": [
-          "Lipicán",
-          "Starokladrubský kůň",
-          "Hafling"
-        ],
-        "correct": 1,
-        "note": "Starokladrubští koně kdysi tahali kočáry habsburského císařského dvora. Lipicáni pocházejí ze slovinské Lipice."
-      },
-      {
-        "text": "Která pochoutka je typická pro Pardubice a má chráněné zeměpisné označení EU?",
-        "options": [
-          "Tvarůžky",
-          "Perník",
-          "Oplatky"
-        ],
-        "correct": 1,
-        "note": "Pardubický perník má tradici sahající staletí zpátky. Tvarůžky jsou olomoucké a oplatky karlovarské."
-      },
-      {
-        "text": "Architekt Josef Gočár navrhl v Pardubicích Winternitzovy automatické mlýny. Kde se narodil?",
-        "options": [
-          "V Hradci Králové",
-          "V Semíně u Přelouče",
-          "V Praze"
-        ],
-        "correct": 1,
-        "note": "V Hradci Králové sice postavil spoustu budov, ale narodil se v roce 1880 v Semíně nedaleko Přelouče."
-      },
-      {
-        "text": "Která řeka se vlévá do Labe přímo v Pardubicích?",
-        "options": [
-          "Orlice",
-          "Doubrava",
-          "Chrudimka"
-        ],
-        "correct": 2,
-        "note": "Orlice se do Labe vlévá v Hradci Králové. Soutok Labe a Chrudimky je jedním z důvodů, proč tu město vůbec vzniklo."
-      },
-      {
-        "text": "Co je ve znaku města Pardubice?",
-        "options": [
-          "Celý bílý kůň ve skoku",
-          "Přední polovina stříbrného koně",
-          "Zlatý lev s mečem"
-        ],
-        "correct": 1,
-        "note": "Na červeném štítě je jen půlka koně. Podle pověsti jezdci při útěku přirazili bránu a ta koni zadní půlku usekla."
-      },
-      {
-        "text": "Která památka Pardubického kraje je zapsaná na seznamu světového dědictví UNESCO?",
-        "options": [
-          "Hrad Kunětická hora",
-          "Pardubický zámek",
-          "Zámek v Litomyšli"
-        ],
-        "correct": 2,
-        "note": "Renesanční zámek v Litomyšli s typickými sgrafity byl zapsán v roce 1999."
-      }
-    ]
-  },
-  {
     "id": "v2",
     "name": "Verze 2",
     "description": "Odladěné otázky, průběžně doplňujeme.",
@@ -319,7 +112,199 @@ window.DEFAULT_QUIZZES = [
           "Tři z Halifaxu"
         ],
         "correct": 0,
-        "note": "Podtitul odkazuje na vysílačku Libuše, z níž radista Jiří Potůček vysílal zprávy do Londýna. Pivo je dvanáctka ve stylu India Pale Lager, tedy spojení anglické IPA a českého ležáku. Má 4,9 % alkoholu a prodává se i v litrové láhvi s vojensky zelenou etiketou, na které jsou Libuše, Bartoš, Valčík, Potůček a bombardér Halifax, ze kterého seskočili. Sládek Martin Vojtěch vaří i další pardubicky laděná piva: Aviatika věnovaného letci Janu Kašparovi, vánočního Perníkáře a Artura, který připomíná barona Artura Krause, „pardubického Járu Cimrmana“."
+        "note": "Podtitul odkazuje na vysílačku Libuše, z níž radista Jiří Potůček vysílal zprávy do Londýna. Pivo se prodává i v litrové láhvi s vojensky zelenou etiketou, na které jsou Libuše, Bartoš, Valčík, Potůček a bombardér Halifax, ze kterého seskočili. Sládek Martin Vojtěch vaří i další pardubicky laděná piva: Aviatika věnovaného letci Janu Kašparovi, vánočního Perníkáře a Artura, který připomíná barona Artura Krause, „pardubického Járu Cimrmana“."
+      },
+      {
+        "text": "Pivo Silver A od Vojtěchů není obyčejný ležák ani klasické IPA, ale India Pale Lager. Co tento styl spojuje?",
+        "options": [
+          "Anglické IPA a český ležák",
+          "Belgický witbier a německý bock",
+          "Irský stout a plzeňský ležák"
+        ],
+        "correct": 0,
+        "note": "Pivovar si styl vybral záměrně: Silver A je dvanáctka s 4,9 % alkoholu, hořkostí 38 IBU a barvou 18 EBC, nachmelená odrůdami běžnými u svrchně kvašených piv, takže je aromatičtější a plnější než klasický ležák. Vaří se sedm hodin a minimálně měsíc, ideálně dva, zraje. Pivo požehnal páter Jeroným Pelikovský, který byl tou dobou knězem teprve čtyři týdny. Sládek Martin Vojtěch ho věnoval „všem hrdinům“ a přeje si, aby při ochutnávce lidé připili na ty, kdo bojovali za svobodu."
+      },
+      {
+        "text": "Návrh pardubického obchodního domu Prior od architektky Růženy Žertové získal 1. místo na mezinárodní architektonické soutěži ještě před dokončením stavby. Kde se ta soutěž konala?",
+        "options": [
+          "V Paříži",
+          "V New Yorku",
+          "V Montevideu v Uruguayi"
+        ],
+        "correct": 2,
+        "note": "Osmiúhelníková okna v pravidelném rastru mají připomínat včelí plástve a odkazovat na pardubický medový perník, med je v něm přece to nejdůležitější. Brutalistický dům tak má na fasádě „plástve“ a zároveň barvy městského znaku, červeno-oranžový plášť. Pardubický návrh původně nakreslila Anděla Drašarová, přepracovala ho ale Růžena Žertová, která se na obchodní domy specializovala. Prior otevřeli 23. srpna 1974 jako první svého druhu ve východních Čechách (hradecký Prior přibyl až v roce 1981) a přinesl do Pardubic první eskalátory, skleněný vchod se vzduchovou clonou a podlahu z kubánského mramoru. Zatímco v zahraničí návrh získal první cenu, doma ho kritizovali místní komunističtí funkcionáři, hlavně kvůli výrazné červené fasádě. Stavba za 60 milionů Kčs je dnes po rekonstrukci v letech 2019 až 2022 součástí nákupního centra Palác Pardubice a ikonický plášť zůstal zachován."
+      },
+      {
+        "text": "Pernštejnové dali pardubickému zámku renesanční podobu, ale z jejich původního vybavení se tam dochoval jediný kus. Co to je?",
+        "options": [
+          "Renesanční sekretář",
+          "Obří pokladní truhla",
+          "Portrét Viléma z Pernštejna"
+        ],
+        "correct": 1,
+        "note": "Pernštejnskou truhlu z masivních dubových fošen s kováním si nechal na konci 15. století zhotovit Vilém z Pernštejna jako trezor na rodové listiny, smlouvy a cennosti. Dendrochronologie ukázala, že dub byl pokácen krátce po roce 1481. Měří přes tři a půl metru (některé zdroje uvádějí až 4,5 m a kolem 700 kg), takže ji nešlo vynést úzkým schodištěm do sklepení pod kaplí Tří králů. Právě proto tam přečkala staletí, zatímco zbytek vybavení Pernštejnů zmizel. Zlato už v ní nenajdeš, truhla je prázdná a pokladem je sama. Po konzervaci v roce 2018 ji muzeum ukazuje jen zřídka, zpravidla v malé skupině jednou za měsíc a s rezervací."
+      },
+      {
+        "text": "Na pardubickém náměstí Republiky vedle hotelu Grand stojí od roku 1957 sousoší rudoarmějce s pionýry. Co tam podle původního plánu mělo stát, než se plán změnil?",
+        "options": [
+          "Socha J. V. Stalina",
+          "Pomník Jana Kašpara",
+          "Pomník Arnošta z Pardubic"
+        ],
+        "correct": 0,
+        "note": "Základní kámen se kladl v roce 1952 na výročí Stalinových narozenin a stavba se protáhla až do roku 1957. Autorem je holický rodák Josef Malejovský. Po Chruščovově odmítnutí kultu osobnosti už Stalina oslavovat nešlo, podstavec a postavy byly hotové, a tak se rozhodlo, že na něj přijde rudoarmějec se zbraní a kolem něj pionýři. Sousoší z pískovce je ukázkou socialistického realismu. Dnes se v Pardubicích jedná o jeho přemístění, nové místo zatím nebylo vybráno."
+      },
+      {
+        "text": "Hotel Grand v Pardubicích podle návrhu Josefa Gočára se po letech stavby otevřel v roce 1931. Kdo byl jeho prvním hostem, který tam přenocoval?",
+        "options": [
+          "Edvard Beneš",
+          "Josef Gočár",
+          "T. G. Masaryk"
+        ],
+        "correct": 2,
+        "note": "Prezident Masaryk v Grandu přenocoval z 30. na 31. května 1931 v apartmá. Zdroje se rozcházejí, jestli se otevření časovalo na jeho návštěvu, nebo šlo o shodu okolností. Grand se stavěl od roku 1928 a kvůli finančním potížím se dokončil až 1931. Kromě hotelu měl velký sál, restauraci, vinárnu, noční klub a v suterénu moderní kino Sport s mramorovým schodištěm, později kino Svět. Spolu s hotelem Veselka dával hlavní městské třídě, dnešní Třídě míru, pověstnou společenskou atmosféru. Veselku zbourali, Grand zchátral a v roce 1999 se z něj stalo obchodní centrum."
+      },
+      {
+        "text": "Ve filmu Dívka na koštěti z roku 1971 chodí Saxana do školy, ze které v jedné scéně skáče z okna. Natáčelo se v Pardubicích a škola je skutečná. Která to je?",
+        "options": [
+          "ZŠ Štefánikova",
+          "ZŠ Staňkova",
+          "ZŠ Bratranců Veverkových"
+        ],
+        "correct": 1,
+        "note": "Natáčelo se v dnešní Základní škole Staňkova, která pořád stojí. Jinde v Pardubicích se ve filmu objevila Zelenobranská ulice, Sukova třída, Zborovské náměstí a třída Míru se Zelenou bránou. Nemocnici hrála kasárna a kašnu, ze které Saxana vylézá, vyrobili na Barrandově, na Pernštýnském náměstí postavili a po natáčení zase odstranili. Triky se tehdy dělaly bez počítačů: Saxanina prodlužující se ruka byla ruka baletníka, který ležel schovaný mimo záběr, a Honzovu hlavu na nočním stolku vytvořil herec Jan Hrušínský, který se vtěsnal do stolku se soustavou zrcadel a strávil tam celé jedno odpoledne."
+      },
+      {
+        "text": "Pardubická továrna Franckovka vyráběla meziválečnou čekankovou kávovinu lisovanou do kostek. Podle nich se jmenuje kávovina, kterou lidé pijí dodnes. Která?",
+        "options": [
+          "Vitakáva",
+          "Melta",
+          "Karo"
+        ],
+        "correct": 2,
+        "note": "Továrnu na kávové náhražky založili v roce 1896 potomci Johanna Heinricha Francka a Pardubičané jí dodnes říkají Franckovka. Čekanka, hlavní surovina, se dařila v úrodném Polabí. Její lisovanou kostkovou kávovinu prodávali jako Karo-Franck(ovku) a název Karo se z ní dochoval dodnes. Melta a Vitakáva jsou také pardubické kávoviny, ale vznikly jinak. Po válce se Franckovka začlenila do národního podniku Kávoviny, a i dnes Pardubice vyrábějí Meltu. Továrna stála v dnešním areálu na Zeleném Předměstí."
+      },
+      {
+        "text": "Se kterým soupeřem mají hokejisté Pardubic od vzniku samostatné extraligy v sezóně 1993/94 nejhorší bilanci v základní části?",
+        "options": [
+          "Mountfield HK",
+          "Sparta Praha",
+          "Zlín"
+        ],
+        "correct": 1,
+        "note": "Se Spartou Pardubice vyhrály jen 49 ze 132 zápasů základní části, 73× prohrály a 10× remizovaly, tedy zvítězily jen ve 37 % případů. Hradec Králové je druhý nejhorší soupeř (40 %), následují Slavia Praha (42 %) a Zlín (42,2 %). Na první pohled se tedy nejhorší soupeř určí snadno, ale rozdíly mezi ostatními jsou jen pár procentních bodů. Do počtu výher se počítají i vítězství v prodloužení a po nájezdech."
+      },
+      {
+        "text": "Pardubický baron Artur Kraus byl astronom, letec, sportovec a nadšenec pro všechno nové. Co z toho o něm NEPLATÍ?",
+        "options": [
+          "Založil Českou astronomickou společnost",
+          "Přeložil z angličtiny pravidla tenisu a vydal je tiskem",
+          "Podílel se na zřízení cyklistické dráhy v Pardubicích"
+        ],
+        "correct": 0,
+        "note": "Českou astronomickou společnost založili pražští astronomové. Kraus jim jen pomohl, protože se zasloužil o úspěšné schválení jejích stanov v roce 1917, a po jeho smrti získala společnost vybavení jeho hvězdárny. Zbylé dvě věci jsou pravda: v roce 1896 vydal Kraus pravidla tenisu a pod číslem 1 dostal v roce 1900 legitimaci k jízdě na velocipedu v Pardubicích. Lidová hvězdárna v jeho domě „Na Staré poště“ byla od roku 1912 první lidovou hvězdárnou v Čechách. Byl prý i přítelem Jana Kašpara a bezplatným „ředitelem letů“, kterého rakouské zákony vyžadovaly. Sám se pokoušel létat s ornitoptérou: kvůli rozměrům modelu probourali zeď zámku, Kraus pak vyskočil do příkopu a křídla mu posloužila jako padák. V roce 1895 si koupil první motocykl v Čechách, dnes vystavený v Národním technickém muzeu. Po baronovi se jmenuje planetka, pardubická hvězdárna a pivo Artur od Vojtěchů."
+      },
+      {
+        "text": "Bratranci Václav a František Veverkovi vynalezli roku 1827 ruchadlo, vylepšený pluh. Z které obce u Pardubic pocházeli?",
+        "options": [
+          "Sezemice",
+          "Kunětice",
+          "Rybitví"
+        ],
+        "correct": 2,
+        "note": "Oba se narodili v Rybitví, kde žili: František jako rolník, Václav jako kovář a chalupník. Rybitví je samostatná obec hned vedle Pardubic. Sezemice a Kunětice leží také v okolí města, ale Veverkovi odtud nepocházeli. Ze svého vynálezu nic nezískali, ruchadlo využili ke svému prospěchu jiní a ve druhé polovině 19. století se z původu vynálezu stal předmět národnostního sporu. Oba se pak přestěhovali, František do Břehů u Přelouče a Václav do Bukoviny nad Labem, oba vyhořeli a zemřeli v bídě v únoru 1849, František 12. a Václav 23. února."
+      },
+      {
+        "text": "Na pardubickém Gymnáziu v Dašické ulici studovala řada známých osobností. Kdo z těchto lidí tam NEstudoval?",
+        "options": [
+          "Herec František Filipovský",
+          "Basketbalista Jiří Welsch",
+          "Epidemiolog Roman Prymula"
+        ],
+        "correct": 1,
+        "note": "Jiří Welsch chodil na sousední Sportovní gymnázium Pardubice a basketbal studoval spolu s přípravou v pardubickém klubu. Na Dašické maturovali herec František Filipovský i epidemiolog a bývalý ministr zdravotnictví Roman Prymula. Seznam absolventů je ale mnohem delší: hokejový brankář Dominik Hašek (maturita 1984), herec Jiří Bartoška, desetibojař Roman Šebrle, hokejisté Petr Sýkora a Jiří Novák, plavec Jan Čejka, šachista Viktor Láznička, youtuber Karel Kovář (Kovy) nebo spisovatel Petr Ludwig."
+      },
+      {
+        "text": "Pardubice byly ve 14. století malé poddanské městečko u Labe. Z čeho vybírali jeho páni clo, jehož právo roku 1357 potvrdil císař Karel IV.?",
+        "options": [
+          "Z cla za sůl dováženou z Rakouska",
+          "Z cla za ryby z místních rybníků",
+          "Z cla za plavení dřeva po Labi"
+        ],
+        "correct": 2,
+        "note": "Právo vybírat clo za plavení dřeva po Labi u Pardubic dal Karel IV. už jako český a římský král roku 1347. Jako císař ho 19. srpna 1357 potvrdil arcibiskupu Arnoštovi z Pardubic a jeho bratrům. Páni z Pardubic navíc vybírali mýto na přívozu přes Labe, kousek od místa, kde se do něj vlévá Chrudimka. Originál císařské listiny se dochoval a leží v archivu v Berlíně."
+      },
+      {
+        "text": "Pardubice patřily Pernštejnům, kteří je za Viléma z Pernštejna proměnili v renesanční město. Co měli ve znaku?",
+        "options": [
+          "Zubří hlavu s houžví v nozdrách",
+          "Býčí hlavu s hvězdou mezi rohy",
+          "Jelení hlavu se zlatým věncem"
+        ],
+        "correct": 0,
+        "note": "Pernštejnský erb tvoří černá zubří hlava se zkroucenou houžví v nozdrách, nikoli s hladkým kruhem. Na Moravě ji rod nosil ve stříbrném štítě, v Čechách v 16. a 17. století ve zlatém, takže zlaté pole, které jsi někde četl, platí právě pro české Pernštejny. Podle pověsti chytil zubra uhlíř, provlékl mu nozdrami houžev a přivedl ho ke králi, který mu za to dal svobodu a právo nosit zubří hlavu ve znaku. Nad branou do předzámčí pardubického zámku je reliéf z roku 1511 s nápisem „Woytiech z Pernssteyna wede zubra“. Heslo rodu znělo „Kdo vytrvá, vítězí“."
+      },
+      {
+        "text": "Ve výpravní hale pardubického hlavního nádraží je velká mozaika mapy Československa s vyobrazením hradů, zámků, měst a hor. Které z těchto míst na ní chybí?",
+        "options": [
+          "Hrad Loket",
+          "Hora Říp",
+          "Zámek Hluboká"
+        ],
+        "correct": 2,
+        "note": "Mozaiku z roku 1957 navrhl Richard Lander a provedla ji Umělecká mozaika Praha. Je z kamenných kostek na šedozeleném pozadí, mapa i památky jsou ze skleněných kostek. Na mapě je 55 měst, jejich polohu označují železniční uzly a tratě. Loket je u Karlových Varů a Bečova, Říp u Loun, ale Hluboká nad Vltavou tam není, jih Čech zastupují České Budějovice, Český Krumlov, Třeboň, Jindřichův Hradec, Prachatice a Tábor. Nad mapou jsou dva znaky: vlevo pardubický bílý půlkůň na červeném štítě, vpravo pernštejnský zubr na zlatém poli. Pod mapou je červenobílý kompas ve tvaru růžice. Ve výpravní hale je i další mozaika, znamení zvěrokruhu s hodinami (Vesmír), a obě zůstanou i po rekonstrukci nádraží."
+      },
+      {
+        "text": "V sobotu 15. srpna 2026 odstartovala v Pardubicích 3. etapa cyklistického závodu Czech Tour. Kde skončila?",
+        "options": [
+          "Na Ještědu",
+          "Na Dlouhých stráních",
+          "Na Pustevnách"
+        ],
+        "correct": 1,
+        "note": "Etapa měřila zhruba 171 kilometrů a nastoupala přibližně 2 670 metrů. Cíl byl u přečerpávací vodní elektrárny Dlouhé stráně v Jeseníkách. Etapu vyhrál Američan Andrew August z týmu Netcompany INEOS, druhý byl o sekundu Alessandro Fancellu a třetí Domenico Pozzovivo, nejlepší z Čechů byl čtvrtý Václav Ježek. August po etapě vedl celkové pořadí."
+      },
+      {
+        "text": "V neděli 2. ledna 2011 se ve Svítkově hrál první extraligový hokejový zápas pod širým nebem, Pardubice proti Kometě Brno. Kolik diváků ho sledovalo?",
+        "type": "number",
+        "answer": 17140,
+        "unit": "diváků",
+        "note": "Na tribunách bylo 17 140 diváků, tehdy rekord extraligy. Zápas byl zároveň prvním profesionálním open air utkáním v Česku a ohlášený byl jen pět týdnů předem. Hrálo se uprostřed plochodrážního oválu ve Svítkově v hustém sněžení a větru. Kometa vedla 2:0, ale Pardubice zápas otočily na 4:2, dvakrát skóroval Jan Starý. Svítkov odstartoval tradici, na kterou navázaly zápasy v Brně za Lužánkami i v Drážďanech."
+      },
+      {
+        "text": "Ve kterém roce vyhrála Velkou pardubickou jako první a dosud jediná žena v sedle?",
+        "type": "number",
+        "answer": 1937,
+        "unit": "rok",
+        "note": "Lata Brandisová vyhrála 17. října 1937 na klisně Norma, v 56. ročníku dostihu, o sedm délek před profesionálním žokejem Willibaldem Schlagbaumem. Poprvé se na startu objevila už v roce 1927, což způsobilo velký rozruch: tehdy pětkrát spadla, pokaždé znovu nasedla a dojela pátá. Dodnes je jedinou ženou, která Velkou pardubickou vyhrála."
+      },
+      {
+        "text": "V roce 1975 se v Mostě po kolejích přesunul o 841 metrů kostel Nanebevzetí Panny Marie, aby ustoupil těžbě uhlí. Stavební část zajišťoval pardubický podnik Průmstav. Kolik hodin transport trval?",
+        "type": "number",
+        "answer": 646,
+        "unit": "hodin",
+        "note": "Kostel o váze zhruba 12 tisíc tun se pohyboval od 30. září do 27. října 1975. Za 646 hodin ujel 841,1 metru průměrnou rychlostí 2,16 centimetru za minutu. Zezadu ho tlačily a zepředu brzdily hydraulické válce a zvláštní čidla hlídala každou odchylku. Přesun se dostal do Guinnessovy knihy rekordů jako přeprava nejtěžšího předmětu po kolejích, strojní část dodala Škoda Plzeň."
+      },
+      {
+        "text": "Velká pardubická je jedním z nejtěžších steeplechase dostihů světa. Kolik metrů měří její trať?",
+        "type": "number",
+        "answer": 6900,
+        "unit": "m",
+        "note": "Trať měří přibližně 6 900 metrů a je na ní 31 překážek. Koně ji zaběhnou asi za 9 až 10 minut a závod se běží druhou říjnovou neděli. Nejobávanější překážkou je Taxisův příkop, jehož hloubka byla v roce 1994 snížena ze dvou metrů na jeden, protože byl příliš nebezpečný."
+      },
+      {
+        "text": "Kunětická hora je nejvýraznější dominantou Polabí. Kolik metrů nad mořem měří její vrchol?",
+        "type": "number",
+        "answer": 307,
+        "unit": "m n. m.",
+        "note": "Kunětická hora měří asi 307 metrů nad mořem a leží u obce Ráby, přibližně 6 kilometrů severně od Pardubic. Na jejím vrcholu stojí hrad, kterému místní říkají „Kunka“."
+      },
+      {
+        "text": "Na konci října 1645 oblehla Pardubice švédská armáda generála Torstensona. Město a zámek ostřelovala sedm hodin. Kolik kulí podle záznamů vystřelila?",
+        "type": "number",
+        "answer": 400,
+        "unit": "kulí",
+        "note": "Napočítalo se prý asi 400 kulí o váze až 26 liber, k tomu přibyly zápalné granáty. Město bylo plné sena a slámy, a tak vzplanulo: shořela radnice s orlojem, klášter, obecní mlýn i pivovar a málo domů zůstalo bez poškození. Škoda se vyčíslila na 300 000 zlatých. Pardubice se ale nedobyly, protože jejich důmyslné opevnění s valy, příkopy a rondely, navazující na pernštejnské, vydrželo. Torstenson 27. října odtáhl přes Labe a po cestě vypálil hrad na Kunětické hoře."
       }
     ]
   }

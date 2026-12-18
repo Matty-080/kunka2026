@@ -21,6 +21,7 @@
   --shadow: 8px 8px 0 var(--black);
   --shadow-sm: 5px 5px 0 var(--black);
   --font: 'VT323', 'Courier New', ui-monospace, monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -52,21 +53,11 @@ body {
     radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.45) 100%);
 }
 
-.menubar {
-  display: flex;
-  justify-content: space-between;
-  padding: calc(2px + env(safe-area-inset-top, 0px)) 12px 2px;
-  background: var(--gray);
-  color: var(--black);
-  font-size: 22px;
-}
-.menubar b { color: var(--red); font-weight: normal; }
-
 .app {
   max-width: 640px;
   margin: 0 auto;
-  padding: 18px 14px 0;
-  min-height: calc(100dvh - 30px);
+  padding: calc(18px + var(--safe-top)) 14px 0;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -326,7 +317,7 @@ textarea:focus, input[type="text"]:focus { box-shadow: inset 0 0 0 2px var(--bri
 .switch::before { content: '[ ]'; white-space: pre; }
 .toggle input:checked + .switch::before { content: '[X]'; color: var(--bright-green); }
 
-.game-header { position: sticky; top: 0; z-index: 6; margin: -18px -14px 24px; padding: 6px 14px 8px; background: var(--blue); border-bottom: 2px solid var(--gray); }
+.game-header { position: sticky; top: 0; z-index: 6; margin: calc(-18px - var(--safe-top)) -14px 24px; padding: calc(6px + var(--safe-top)) 14px 8px; background: var(--blue); border-bottom: 2px solid var(--gray); }
 .game-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .game-header .icon-btn { width: 38px; height: 32px; font-size: 22px; }
 .game-counter { color: var(--gray); font-size: 20px; text-transform: uppercase; }
@@ -537,8 +528,8 @@ textarea:focus, input[type="text"]:focus { box-shadow: inset 0 0 0 2px var(--bri
 @keyframes fall { to { transform: translateY(110vh); } }
 
 @media (min-width: 700px) {
-  .app { padding-top: 32px; }
-  .game-header { margin: -32px -14px 28px; }
+  .app { padding-top: calc(32px + var(--safe-top)); }
+  .game-header { margin: calc(-32px - var(--safe-top)) -14px 28px; }
   .question-card { padding: 28px 24px 20px; }
 }
 
@@ -553,3 +544,19 @@ textarea:focus, input[type="text"]:focus { box-shadow: inset 0 0 0 2px var(--bri
 .castle-window { color: var(--yellow); }
 .castle-grass { color: var(--bright-green); }
 .castle-tree { color: var(--white); }
+
+.type-choices { display: flex; gap: 10px; }
+.type-choice { position: relative; flex: 1; cursor: pointer; }
+.type-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.type-choice span { display: block; padding: 10px 8px; text-align: center; background: var(--black); color: var(--gray); box-shadow: inset 0 0 0 2px var(--dark-gray); font-size: 22px; text-transform: uppercase; }
+.type-choice input:checked + span { background: var(--red); color: var(--white); box-shadow: none; }
+.bonus-tag { padding: 0 6px; background: var(--red); color: var(--white); font-weight: normal; }
+.question-card.bonus { background: var(--red); color: var(--white); }
+.question-card.bonus::before { content: 'BONUS · TIP ČÍSLA'; background: var(--yellow); color: var(--black); }
+.bonus-hint { margin: 0; color: var(--yellow); font-size: 22px; line-height: 1.1; text-align: center; }
+input.number-input { width: 140px; flex-shrink: 0; padding: 6px 10px; font-size: 26px; text-align: right; }
+.reveal-value.is-number { font-size: clamp(48px, 15vw, 72px); line-height: 1; }
+.guess { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.guess-value { color: var(--white); font-size: 24px; }
+.guess-difference { color: var(--gray); font-size: 18px; }
+.result-row.wrong .guess-value { color: var(--gray); }

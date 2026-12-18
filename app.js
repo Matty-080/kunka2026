@@ -35,6 +35,8 @@ const CASTLE_PAINT = String.raw`
  ggggggtggggg gssssssgggggtgggggggg  
 gggggtggggggg gssssssgggggggggtggggg `;
 const CASTLE_PAINT_CLASSES = { r: 'castle-roof', b: 'castle-band', s: 'castle-stone', w: 'castle-window', g: 'castle-grass', t: 'castle-tree' };
+const BONUS_TOP_POINTS = 3;
+const YEAR_UNIT = 'rok';
 const PLAYER_LIMITS = { min: 1, max: 30, initial: 4 };
 const STANDINGS_ROW_HEIGHT = 58;
 const STANDINGS_ANIMATION_DELAY_MS = 350;
@@ -51,7 +53,7 @@ const QUESTION_LENGTH_CLASSES = [
 const app = document.getElementById('app');
 const toastElement = document.getElementById('toast');
 
-const setupDraft = { names: Array(PLAYER_LIMITS.initial).fill(''), shuffle: false, quizId: null };
+const setupDraft = { names: Array(PLAYER_LIMITS.initial).fill(''), shuffle: false, includeBonus: true, quizId: null };
 let adminQuizId = null;
 
 const storage = {
@@ -82,17 +84,31 @@ const multiline = (text) => escapeHtml(text).replace(/\n/g, '<br>');
 const optionLetter = (index) => OPTION_LETTERS[index] ?? '?';
 const questionSizeClass = (text) => QUESTION_LENGTH_CLASSES.find((rule) => text.length <= rule.maxLength).className;
 
+const isNumberQuestion = (question) => question.type === 'number';
+const formatNumber = (value, { grouped = true } = {}) => new Intl.NumberFormat('cs-CZ', { useGrouping: grouped }).format(value);
+const formatAnswerNumber = (question, value) => formatNumber(value, { grouped: question.unit !== YEAR_UNIT });
+
+function parseNumber(text) {
+  const normalized = String(text ?? '').replace(/\s/g, '').replace(',', '.');
+  return normalized !== '' && Number.isFinite(Number(normalized)) ? Number(normalized) : null;
+}
+
 function normalizeQuestion(raw) {
+  const isNumber = raw.type === 'number';
   return {
     id: raw.id || createId(),
     text: String(raw.text || '').trim(),
-    options: OPTION_LETTERS.map((_, index) => String(raw.options?.[index] ?? '').trim()),
+    type: isNumber ? 'number' : 'choice',
+    options: isNumber ? [] : OPTION_LETTERS.map((_, index) => String(raw.options?.[index] ?? '').trim()),
     correct: OPTION_LETTERS[raw.correct] ? Number(raw.correct) : 0,
+    answer: isNumber ? parseNumber(raw.answer) : null,
+    unit: isNumber ? String(raw.unit || '').trim() : '',
     note: String(raw.note || '').trim(),
   };
 }
 
-const isCompleteQuestion = (question) => question.text && question.options.every(Boolean);
+const isCompleteQuestion = (question) => question.text
+  && (isNumberQuestion(question) ? question.answer !== null : question.options.every(Boolean));
 
 function normalizeQuiz(raw) {
   return {
@@ -136,6 +152,15 @@ function addNewDefaultsTo(quizzes) {
   }, 0);
 }
 
+function removeRetiredQuizzes(quizzes) {
+  const defaults = defaultQuizzes();
+  if (!defaults.length) return 0;
+  const currentIds = new Set(defaults.map((quiz) => quiz.id));
+  const retired = quizzes.filter((quiz) => !currentIds.has(quiz.id));
+  retired.forEach((quiz) => quizzes.splice(quizzes.indexOf(quiz), 1));
+  return retired.length;
+}
+
 const quizStore = {
   all() {
     const stored = storage.load(STORAGE_KEYS.quizzes, null);
@@ -150,8 +175,9 @@ const quizStore = {
   },
   addNewDefaultQuestions() {
     const quizzes = this.all();
+    const removedCount = removeRetiredQuizzes(quizzes);
     const addedCount = addNewDefaultsTo(quizzes);
-    if (addedCount) this.saveAll(quizzes);
+    if (addedCount || removedCount) this.saveAll(quizzes);
     seenDefaults.saveAllCurrent();
     return addedCount;
   },
@@ -187,10 +213,13 @@ const questionStore = {
   },
   move(quizId, id, offset) {
     quizStore.changeQuestions(quizId, (questions) => {
+      const moved = questions.find((question) => question.id === id);
+      const sameKind = questions.filter((question) => isNumberQuestion(question) === isNumberQuestion(moved));
+      const target = sameKind[sameKind.indexOf(moved) + offset];
+      if (!target) return questions;
       const reordered = [...questions];
-      const from = reordered.findIndex((question) => question.id === id);
-      const to = from + offset;
-      if (to < 0 || to >= reordered.length) return questions;
+      const from = reordered.indexOf(moved);
+      const to = reordered.indexOf(target);
       [reordered[from], reordered[to]] = [reordered[to], reordered[from]];
       return reordered;
     });
@@ -213,15 +242,102 @@ function shuffled(items) {
 }
 
 function withShuffledOptions(question) {
+  if (isNumberQuestion(question)) return question;
   const options = shuffled(question.options.map((text, index) => ({ text, isCorrect: index === question.correct })));
   return { ...question, options: options.map((option) => option.text), correct: options.findIndex((option) => option.isCorrect) };
 }
 
-function createGame(names, quiz, shuffle) {
-  const orderedQuestions = shuffle ? shuffled(quiz.questions) : [...quiz.questions];
+const ANSWER_ORDER_CANDIDATES = 300;
+
+function evenlySpacedShifts(size, count) {
+  const offset = Math.floor(Math.random() * size);
+  return Array.from({ length: count }, (_, index) => (offset + Math.floor((index * size) / count)) % size);
+}
+
+function cyclicOrder(players, positions, shift) {
+  return positions.map((position) => players[(position + shift) % players.length]);
+}
+
+function randomLatinBlock(playerIds, rowCount) {
+  const players = shuffled(playerIds);
+  const positions = shuffled(playerIds.map((_, index) => index));
+  return shuffled(evenlySpacedShifts(playerIds.length, rowCount)).map((shift) => cyclicOrder(players, positions, shift));
+}
+
+function addPositions(totals, order) {
+  order.forEach((playerId, index) => { totals[playerId] += index + 1; });
+}
+
+function totalsAfter(totals, block) {
+  const next = { ...totals };
+  block.forEach((order) => addPositions(next, order));
+  return next;
+}
+
+const unevenness = (totals) => Object.values(totals).reduce((sum, total) => sum + total * total, 0);
+
+function fairestBlock(playerIds, rowCount, totals) {
+  let best = null;
+  let bestUnevenness = Infinity;
+  for (let attempt = 0; attempt < ANSWER_ORDER_CANDIDATES; attempt++) {
+    const block = randomLatinBlock(playerIds, rowCount);
+    const candidateUnevenness = unevenness(totalsAfter(totals, block));
+    if (candidateUnevenness < bestUnevenness) {
+      best = block;
+      bestUnevenness = candidateUnevenness;
+    }
+  }
+  return best;
+}
+
+function fairAnswerOrders(playerIds, questionCount) {
+  const totals = Object.fromEntries(playerIds.map((id) => [id, 0]));
+  const orders = [];
+  while (orders.length < questionCount) {
+    const rowCount = Math.min(playerIds.length, questionCount - orders.length);
+    const block = fairestBlock(playerIds, rowCount, totals);
+    block.forEach((order) => addPositions(totals, order));
+    orders.push(...block);
+  }
+  return orders;
+}
+
+function playersInAnswerOrder(game) {
+  const order = game.answerOrders?.[game.index];
+  if (!order) return game.players;
+  return order.map((playerId) => game.players.find((player) => player.id === playerId));
+}
+
+const bonusQuestionsOf = (quiz) => quiz.questions.filter(isNumberQuestion);
+const hasBonusQuestions = (quiz) => bonusQuestionsOf(quiz).length > 0;
+
+function insertBonusQuestions(regularQuestions, bonusPool) {
+  const bonusQuestions = shuffled(bonusPool);
+  const gapCount = bonusQuestions.length + 1;
+  const sequence = [];
+  let nextRegularIndex = 0;
+  bonusQuestions.forEach((bonusQuestion, bonusIndex) => {
+    const regularCountBefore = Math.round(((bonusIndex + 1) * regularQuestions.length) / gapCount);
+    sequence.push(...regularQuestions.slice(nextRegularIndex, regularCountBefore), bonusQuestion);
+    nextRegularIndex = regularCountBefore;
+  });
+  sequence.push(...regularQuestions.slice(nextRegularIndex));
+  return sequence;
+}
+
+function buildQuestionSequence(quiz, { shuffle, includeBonus }) {
+  const regularQuestions = quiz.questions.filter((question) => !isNumberQuestion(question));
+  const ordered = shuffle ? shuffled(regularQuestions) : regularQuestions;
+  return includeBonus ? insertBonusQuestions(ordered, bonusQuestionsOf(quiz)) : ordered;
+}
+
+function createGame(names, quiz, options) {
+  const orderedQuestions = buildQuestionSequence(quiz, options);
+  const players = names.map((name) => ({ id: createId(), name, score: 0 }));
   return {
     quizName: quiz.name,
-    players: names.map((name) => ({ id: createId(), name, score: 0 })),
+    players,
+    answerOrders: fairAnswerOrders(players.map((player) => player.id), orderedQuestions.length),
     questions: orderedQuestions.map(withShuffledOptions),
     index: 0,
     phase: 'answer',
@@ -234,6 +350,26 @@ const currentQuestion = (game) => game.questions[game.index];
 const isLastQuestion = (game) => game.index === game.questions.length - 1;
 const answeredCount = (game) => game.players.filter((player) => player.id in game.answers).length;
 const isCorrect = (game, player) => game.answers[player.id] === currentQuestion(game).correct;
+
+const bonusPointsLadder = (playerCount) => {
+  const topPoints = Math.min(BONUS_TOP_POINTS, playerCount - 1);
+  return Array.from({ length: Math.max(0, topPoints) }, (_, index) => topPoints - index);
+};
+
+function numberGuessPoints(game, question) {
+  const ladder = bonusPointsLadder(game.players.length);
+  const distances = game.players.map((player) => ({ id: player.id, distance: Math.abs(game.answers[player.id] - question.answer) }));
+  return Object.fromEntries(distances.map(({ id, distance }) => {
+    const rank = 1 + distances.filter((other) => other.distance < distance).length;
+    return [id, ladder[rank - 1] ?? 0];
+  }));
+}
+
+function pointsAwarded(game) {
+  const question = currentQuestion(game);
+  if (isNumberQuestion(question)) return numberGuessPoints(game, question);
+  return Object.fromEntries(game.players.map((player) => [player.id, isCorrect(game, player) ? 1 : 0]));
+}
 
 function standings(players, scoreOf) {
   const sorted = [...players].sort((a, b) => scoreOf(b) - scoreOf(a) || a.name.localeCompare(b.name, 'cs'));
@@ -249,9 +385,8 @@ const previousStandings = (game) => standings(game.players, (player) => game.pre
 
 function revealAnswer(game) {
   game.previousScores = Object.fromEntries(game.players.map((player) => [player.id, player.score]));
-  game.players.forEach((player) => {
-    if (isCorrect(game, player)) player.score += 1;
-  });
+  const points = pointsAwarded(game);
+  game.players.forEach((player) => { player.score += points[player.id]; });
   game.phase = 'reveal';
 }
 
@@ -325,7 +460,7 @@ function paintRow(artRow, paintRow) {
 }
 
 function renderHome() {
-  const quizzes = quizStore.all();
+  const totalQuestions = quizStore.all().reduce((sum, quiz) => sum + quiz.questions.length, 0);
   const savedGame = gameStore.load();
   const resumeLabel = savedGame?.phase === 'final' ? 'Zobrazit výsledky' : `Pokračovat ve hře · otázka ${savedGame?.index + 1}`;
   app.innerHTML = `
@@ -340,7 +475,7 @@ function renderHome() {
         ${savedGame ? `<a class="btn btn-gold btn-lg" href="#/game">${resumeLabel}</a>` : ''}
         ${savedGame ? '<button class="btn btn-ghost btn-lg danger-text" data-action="delete-saved-game">Smazat rozehranou hru</button>' : ''}
         <a class="btn btn-primary btn-lg" href="#/setup">Nová hra</a>
-        <a class="btn btn-ghost btn-lg" href="#/admin">Správa otázek <span class="pill">${quizzes.length}&nbsp;testy</span></a>
+        <a class="btn btn-ghost btn-lg" href="#/admin">Správa otázek <span class="pill">${totalQuestions}&nbsp;${pluralizeQuestions(totalQuestions)}</span></a>
       </div>
     </section>`;
 }
@@ -350,32 +485,52 @@ function quizTabsHtml(quizzes, selectedId) {
     <button class="tab ${quiz.id === selectedId ? 'active' : ''}" data-action="select-quiz" data-id="${quiz.id}">${escapeHtml(quiz.name)} <span class="tab-count">${quiz.questions.length}</span></button>`).join('');
 }
 
+function answerBadgeHtml(question) {
+  if (isNumberQuestion(question)) {
+    return `<span class="answer-badge"><b class="bonus-tag">BONUS</b>${escapeHtml(`${formatAnswerNumber(question, question.answer)} ${question.unit}`.trim())}</span>`;
+  }
+  return `<span class="answer-badge"><b class="letter letter-${question.correct}">${optionLetter(question.correct)}</b>${escapeHtml(question.options[question.correct])}</span>`;
+}
+
+function questionItemHtml(question, number, group) {
+  const position = group.indexOf(question);
+  return `
+    <li class="q-item">
+      <div class="q-item-number">${number}</div>
+      <button class="q-item-body" data-action="edit-question" data-id="${question.id}">
+        <span class="q-item-text">${escapeHtml(question.text)}</span>
+        ${answerBadgeHtml(question)}
+      </button>
+      <div class="q-item-actions">
+        <button class="mini-btn" data-action="move-question" data-id="${question.id}" data-offset="-1" aria-label="Posunout nahoru" ${position === 0 ? 'disabled' : ''}>▲</button>
+        <button class="mini-btn" data-action="move-question" data-id="${question.id}" data-offset="1" aria-label="Posunout dolů" ${position === group.length - 1 ? 'disabled' : ''}>▼</button>
+        <button class="mini-btn danger" data-action="delete-question" data-id="${question.id}" aria-label="Smazat">X</button>
+      </div>
+    </li>`;
+}
+
+const questionListHtml = (group) => `<ol class="q-list">${group.map((question, index) => questionItemHtml(question, index + 1, group)).join('')}</ol>`;
+
 function renderAdmin() {
   const quizzes = quizStore.all();
   const quiz = quizStore.find(adminQuizId);
   adminQuizId = quiz.id;
-  const questions = quiz.questions;
-  const items = questions.map((question, index) => `
-    <li class="q-item">
-      <div class="q-item-number">${index + 1}</div>
-      <button class="q-item-body" data-action="edit-question" data-id="${question.id}">
-        <span class="q-item-text">${escapeHtml(question.text)}</span>
-        <span class="answer-badge"><b class="letter letter-${question.correct}">${optionLetter(question.correct)}</b>${escapeHtml(question.options[question.correct])}</span>
-      </button>
-      <div class="q-item-actions">
-        <button class="mini-btn" data-action="move-question" data-id="${question.id}" data-offset="-1" aria-label="Posunout nahoru" ${index === 0 ? 'disabled' : ''}>▲</button>
-        <button class="mini-btn" data-action="move-question" data-id="${question.id}" data-offset="1" aria-label="Posunout dolů" ${index === questions.length - 1 ? 'disabled' : ''}>▼</button>
-        <button class="mini-btn danger" data-action="delete-question" data-id="${question.id}" aria-label="Smazat">X</button>
-      </div>
-    </li>`).join('');
+  const bonusQuestions = bonusQuestionsOf(quiz);
+  const regularQuestions = quiz.questions.filter((question) => !isNumberQuestion(question));
+  const bonusSection = bonusQuestions.length ? `
+      <h2 class="section-title">Bonusové otázky – tip čísla <span class="muted">${bonusQuestions.length}</span></h2>
+      <p class="quiz-description">Bonusové otázky se ve hře rovnoměrně rozloží mezi základní.</p>
+      ${questionListHtml(bonusQuestions)}` : '';
 
   app.innerHTML = `
     ${topBar({ title: 'Správa otázek', backHash: '#/' })}
     <section class="stack">
-      <div class="tabs">${quizTabsHtml(quizzes, quiz.id)}</div>
+      ${quizzes.length > 1 ? `<div class="tabs">${quizTabsHtml(quizzes, quiz.id)}</div>` : ''}
       ${quiz.description ? `<p class="quiz-description">${escapeHtml(quiz.description)}</p>` : ''}
       <a class="btn btn-primary" href="#/admin/edit/${quiz.id}/new">+ Přidat otázku</a>
-      ${questions.length ? `<ol class="q-list">${items}</ol>` : '<p class="empty">V tomto testu zatím nejsou žádné otázky.</p>'}
+      <h2 class="section-title">Otázky A / B / C <span class="muted">${regularQuestions.length}</span></h2>
+      ${regularQuestions.length ? questionListHtml(regularQuestions) : '<p class="empty">V tomto testu zatím nejsou žádné otázky.</p>'}
+      ${bonusSection}
       <div class="card tools">
         <h2 class="card-title">Záloha a přenos</h2>
         <p class="muted">Otázky se ukládají v tomto prohlížeči. Export, import i výchozí sada se týkají jen testu „${escapeHtml(quiz.name)}“.</p>
@@ -405,9 +560,28 @@ function renderEditor(quizId, id) {
         <textarea name="text" class="textarea-question" rows="8" required placeholder="Např. Kde se narodil…">${escapeHtml(question.text)}</textarea>
       </label>
       <fieldset class="field">
-        <legend class="field-label">Možnosti <em>(kolečkem označ správnou)</em></legend>
-        <div class="option-inputs">${optionInputsHtml(question)}</div>
+        <legend class="field-label">Typ otázky</legend>
+        <div class="type-choices">
+          <label class="type-choice"><input type="radio" name="type" value="choice" data-input="question-type" ${isNumberQuestion(question) ? '' : 'checked'}><span>A / B / C</span></label>
+          <label class="type-choice"><input type="radio" name="type" value="number" data-input="question-type" ${isNumberQuestion(question) ? 'checked' : ''}><span>Bonus – tip čísla</span></label>
+        </div>
       </fieldset>
+      <div data-type-group="choice">
+        <fieldset class="field">
+          <legend class="field-label">Možnosti <em>(kolečkem označ správnou)</em></legend>
+          <div class="option-inputs">${optionInputsHtml(question)}</div>
+        </fieldset>
+      </div>
+      <div class="stack" data-type-group="number">
+        <label class="field">
+          <span class="field-label">Správné číslo</span>
+          <input type="text" name="answer" inputmode="decimal" value="${question.answer ?? ''}" placeholder="Např. 17140" autocomplete="off" required>
+        </label>
+        <label class="field">
+          <span class="field-label">Jednotka <em>(nepovinné, např. diváků, m, rok)</em></span>
+          <input type="text" name="unit" value="${escapeHtml(question.unit)}" autocomplete="off">
+        </label>
+      </div>
       <label class="field">
         <span class="field-label">Zajímavost k odpovědi <em>(nepovinné, ukáže se po odhalení)</em></span>
         <textarea name="note" rows="4" placeholder="Doplňující příběh nebo vysvětlení…">${escapeHtml(question.note)}</textarea>
@@ -416,6 +590,16 @@ function renderEditor(quizId, id) {
         <button type="submit" class="btn btn-primary btn-lg">Uložit otázku</button>
       </div>
     </form>`;
+  applyQuestionType(app.querySelector('[data-form="question"]'));
+}
+
+function applyQuestionType(form) {
+  const selectedType = new FormData(form).get('type');
+  form.querySelectorAll('[data-type-group]').forEach((group) => {
+    const isActive = group.dataset.typeGroup === selectedType;
+    group.hidden = !isActive;
+    group.querySelectorAll('input').forEach((input) => { input.disabled = !isActive; });
+  });
 }
 
 function optionInputsHtml(question) {
@@ -429,12 +613,19 @@ function optionInputsHtml(question) {
     </div>`).join('');
 }
 
+function quizSizeLabel(quiz) {
+  const bonusCount = bonusQuestionsOf(quiz).length;
+  const regularCount = quiz.questions.length - bonusCount;
+  const bonusLabel = bonusCount ? ` + ${bonusCount} bonus` : '';
+  return `${regularCount} ${pluralizeQuestions(regularCount)}${bonusLabel}`;
+}
+
 function quizChoicesHtml(quizzes, selectedId) {
   return quizzes.map((quiz) => `
     <label class="quiz-choice">
       <input type="radio" name="quiz" value="${quiz.id}" data-input="quiz" ${quiz.id === selectedId ? 'checked' : ''}>
       <span class="quiz-card">
-        <span class="quiz-card-title">${escapeHtml(quiz.name)} · ${quiz.questions.length} ${pluralizeQuestions(quiz.questions.length)}</span>
+        <span class="quiz-card-title">${escapeHtml(quiz.name)} · ${quizSizeLabel(quiz)}</span>
         <span class="muted">${escapeHtml(quiz.description)}</span>
       </span>
     </label>`).join('');
@@ -444,7 +635,7 @@ function renderSetup() {
   const quizzes = quizStore.all();
   const quiz = quizStore.find(setupDraft.quizId);
   setupDraft.quizId = quiz.id;
-  const questionCount = quiz.questions.length;
+  const questionCount = buildQuestionSequence(quiz, setupDraft).length;
   const nameInputs = setupDraft.names.map((name, index) => `
     <label class="player-input">
       <span class="player-input-number">${index + 1}</span>
@@ -475,6 +666,12 @@ function renderSetup() {
         <input type="checkbox" data-input="shuffle" ${setupDraft.shuffle ? 'checked' : ''}>
         <span class="switch" aria-hidden="true"></span>
       </label>
+      ${hasBonusQuestions(quiz) ? `
+      <label class="card toggle">
+        <span><strong>Bonusové otázky</strong><br><span class="muted">Rovnoměrně mezi otázkami, tip čísla – nejblíž 3 body, druhý 2, třetí 1</span></span>
+        <input type="checkbox" data-input="include-bonus" ${setupDraft.includeBonus ? 'checked' : ''}>
+        <span class="switch" aria-hidden="true"></span>
+      </label>` : ''}
       <div class="actionbar">
         <button class="btn btn-primary btn-lg" data-action="start-game" ${questionCount ? '' : 'disabled'}>
           ${questionCount ? `Spustit kvíz · ${questionCount} ${pluralizeQuestions(questionCount)}` : 'Nejdřív přidej otázky'}
@@ -502,33 +699,79 @@ function renderGame() {
   phases[game.phase](game);
 }
 
-function renderAnswerPhase(game) {
-  const question = currentQuestion(game);
-  const rows = game.players.map((player) => `
-      <li class="answer-row ${player.id in game.answers ? 'answered' : ''}">
+function remainingAnswers(game) {
+  return game.players.length - answeredCount(game);
+}
+
+function revealButtonLabel(remaining) {
+  return remaining ? `Chybí ještě ${remaining} ${pluralizeAnswers(remaining)}` : 'Odhalit správnou odpověď';
+}
+
+function choiceAnswerRowHtml(game, player) {
+  return `
+      <li class="answer-row ${player.id in game.answers ? 'answered' : ''}" data-row="${player.id}">
         <span class="answer-name">${escapeHtml(player.name)}</span>
         <div class="answer-buttons">
           ${OPTION_LETTERS.map((letter, index) => `
             <button class="choice choice-${index} ${game.answers[player.id] === index ? 'selected' : ''}" data-action="set-answer" data-player="${player.id}" data-value="${index}">${letter}</button>`).join('')}
         </div>
-      </li>`).join('');
-  const remaining = game.players.length - answeredCount(game);
+      </li>`;
+}
+
+function numberAnswerRowHtml(game, player) {
+  return `
+      <li class="answer-row ${player.id in game.answers ? 'answered' : ''}" data-row="${player.id}">
+        <span class="answer-name">${escapeHtml(player.name)}</span>
+        <input type="text" class="number-input" inputmode="decimal" data-input="number-answer" data-player="${player.id}" value="${game.answers[player.id] ?? ''}" placeholder="tip" autocomplete="off" enterkeyhint="next">
+      </li>`;
+}
+
+function bonusHintHtml(game, question) {
+  const ladderText = bonusPointsLadder(game.players.length).map((points, index) => `${index + 1}. místo ${points} b.`).join(', ');
+  return `<p class="bonus-hint">Tipni číslo${question.unit ? ` (${escapeHtml(question.unit)})` : ''}. Body: ${ladderText}, ostatní nic.</p>`;
+}
+
+function renderAnswerPhase(game) {
+  const question = currentQuestion(game);
+  const isBonus = isNumberQuestion(question);
+  const rows = playersInAnswerOrder(game)
+    .map((player) => (isBonus ? numberAnswerRowHtml(game, player) : choiceAnswerRowHtml(game, player))).join('');
+  const remaining = remainingAnswers(game);
 
   app.innerHTML = `
     ${gameHeader(game)}
     <section class="stack">
-      <article class="question-card ${questionSizeClass(question.text)}">
+      <article class="question-card ${questionSizeClass(question.text)} ${isBonus ? 'bonus' : ''}">
         <p>${multiline(question.text)}</p>
       </article>
-      <ol class="option-list">${optionListHtml(question)}</ol>
-      <h2 class="section-title">Odpovědi <span class="muted">${answeredCount(game)}/${game.players.length}</span></h2>
+      ${isBonus ? bonusHintHtml(game, question) : `<ol class="option-list">${optionListHtml(question)}</ol>`}
+      <h2 class="section-title">Odpovědi <span class="muted" data-role="answer-count">${answeredCount(game)}/${game.players.length}</span></h2>
       <ul class="answer-list">${rows}</ul>
       <div class="actionbar">
-        <button class="btn btn-gold btn-lg" data-action="reveal" ${remaining ? 'disabled' : ''}>
-          ${remaining ? `Chybí ještě ${remaining} ${pluralizeAnswers(remaining)}` : 'Odhalit správnou odpověď'}
-        </button>
+        <button class="btn btn-gold btn-lg" data-action="reveal" ${remaining ? 'disabled' : ''}>${revealButtonLabel(remaining)}</button>
       </div>
     </section>`;
+}
+
+function refreshAnswerProgress(game) {
+  game.players.forEach((player) => {
+    app.querySelector(`[data-row="${player.id}"]`)?.classList.toggle('answered', player.id in game.answers);
+  });
+  app.querySelector('[data-role="answer-count"]').textContent = `${answeredCount(game)}/${game.players.length}`;
+  const remaining = remainingAnswers(game);
+  const revealButton = app.querySelector('[data-action="reveal"]');
+  revealButton.disabled = remaining > 0;
+  revealButton.textContent = revealButtonLabel(remaining);
+}
+
+function recordNumberAnswer(input) {
+  input.value = input.value.replace(/[^\d\s,.]/g, '');
+  const game = gameStore.load();
+  const guess = parseNumber(input.value);
+  if (guess === null) delete game.answers[input.dataset.player];
+  else game.answers[input.dataset.player] = guess;
+  gameStore.save(game);
+  refreshAnswerProgress(game);
 }
 
 function optionListHtml(question, { revealed = false, votes = [] } = {}) {
@@ -560,10 +803,8 @@ function pluralizeAnswers(count) {
   return 'odpovědí';
 }
 
-function renderRevealPhase(game) {
-  const question = currentQuestion(game);
-  const correctCount = game.players.filter((player) => isCorrect(game, player)).length;
-  const rows = game.players.map((player, index) => {
+function choiceResultRowsHtml(game) {
+  return playersInAnswerOrder(game).map((player, index) => {
     const correct = isCorrect(game, player);
     return `
       <li class="result-row ${correct ? 'correct' : 'wrong'}" style="animation-delay:${0.6 + index * 0.08}s">
@@ -573,10 +814,27 @@ function renderRevealPhase(game) {
         <span class="result-points">${correct ? '+1' : '0'}</span>
       </li>`;
   }).join('');
+}
 
-  app.innerHTML = `
-    ${gameHeader(game)}
-    <section class="stack">
+function numberResultRowsHtml(game, question) {
+  const points = pointsAwarded(game);
+  const distanceOf = (player) => Math.abs(game.answers[player.id] - question.answer);
+  const ranked = [...game.players].sort((a, b) => distanceOf(a) - distanceOf(b));
+  return ranked.map((player, index) => {
+    const difference = game.answers[player.id] - question.answer;
+    const differenceText = difference === 0 ? 'přesně!' : `${difference > 0 ? '+' : '−'}${formatAnswerNumber(question, Math.abs(difference))}`;
+    return `
+      <li class="result-row ${points[player.id] > 0 ? 'correct' : 'wrong'}" style="animation-delay:${0.6 + index * 0.08}s">
+        <span class="result-icon">${1 + ranked.filter((other) => distanceOf(other) < distanceOf(player)).length}.</span>
+        <span class="answer-name">${escapeHtml(player.name)}</span>
+        <span class="guess"><span class="guess-value">${formatAnswerNumber(question, game.answers[player.id])}</span><span class="guess-difference">${differenceText}</span></span>
+        <span class="result-points">+${points[player.id]}</span>
+      </li>`;
+  }).join('');
+}
+
+function choiceRevealHtml(game, question) {
+  return `
       <div class="reveal">
         <span class="reveal-label">Správná odpověď</span>
         <span class="reveal-value">${optionLetter(question.correct)}</span>
@@ -586,10 +844,35 @@ function renderRevealPhase(game) {
         <summary>Znění otázky</summary>
         <p>${multiline(question.text)}</p>
       </details>
-      <ol class="option-list">${optionListHtml(question, { revealed: true, votes: votesPerOption(game) })}</ol>
+      <ol class="option-list">${optionListHtml(question, { revealed: true, votes: votesPerOption(game) })}</ol>`;
+}
+
+function numberRevealHtml(question) {
+  return `
+      <div class="reveal">
+        <span class="reveal-label">Správná odpověď</span>
+        <span class="reveal-value is-number">${formatAnswerNumber(question, question.answer)}</span>
+        ${question.unit ? `<span class="reveal-text">${escapeHtml(question.unit)}</span>` : ''}
+      </div>
+      <details class="question-recap">
+        <summary>Znění otázky</summary>
+        <p>${multiline(question.text)}</p>
+      </details>`;
+}
+
+function renderRevealPhase(game) {
+  const question = currentQuestion(game);
+  const isBonus = isNumberQuestion(question);
+  const correctCount = game.players.filter((player) => isCorrect(game, player)).length;
+  const resultsTitle = isBonus ? 'Pořadí tipů' : `Trefilo se <span class="muted">${correctCount}/${game.players.length}</span>`;
+
+  app.innerHTML = `
+    ${gameHeader(game)}
+    <section class="stack">
+      ${isBonus ? numberRevealHtml(question) : choiceRevealHtml(game, question)}
       ${question.note ? `<article class="note-card"><span class="note-label">Zajímavost</span><p>${multiline(question.note)}</p></article>` : ''}
-      <h2 class="section-title">Trefilo se <span class="muted">${correctCount}/${game.players.length}</span></h2>
-      <ul class="result-list">${rows}</ul>
+      <h2 class="section-title">${resultsTitle}</h2>
+      <ul class="result-list">${isBonus ? numberResultRowsHtml(game, question) : choiceResultRowsHtml(game)}</ul>
       <div class="actionbar actionbar-split">
         <button class="btn btn-ghost" data-action="undo-reveal">Opravit</button>
         <button class="btn btn-primary btn-lg" data-action="show-standings">Pořadí &gt;&gt;</button>
@@ -612,7 +895,7 @@ function standingsRows(game) {
         <span class="standing-rank">${entry.rank}.</span>
         <span class="standing-name">${escapeHtml(entry.player.name)}</span>
         ${movementBadge}
-        ${gained ? '<span class="gain">+1</span>' : ''}
+        ${gained ? `<span class="gain">+${gained}</span>` : ''}
         <span class="standing-score" data-from-score="${entry.score - gained}" data-to-score="${entry.score}">${entry.score - gained}</span>
       </li>`;
   }).join('');
@@ -698,11 +981,16 @@ function saveQuestionForm(form) {
   const question = normalizeQuestion({
     id: form.dataset.id,
     text: data.get('text'),
+    type: data.get('type'),
     options: OPTION_LETTERS.map((_, index) => data.get(`option-${index}`)),
     correct: Number(data.get('correct')),
+    answer: data.get('answer'),
+    unit: data.get('unit'),
     note: data.get('note'),
   });
-  if (!isCompleteQuestion(question)) return showToast('Vyplň otázku i všechny tři možnosti');
+  if (!isCompleteQuestion(question)) {
+    return showToast(isNumberQuestion(question) ? 'Vyplň otázku i správné číslo' : 'Vyplň otázku i všechny tři možnosti');
+  }
   questionStore.upsert(form.dataset.quiz, question);
   showToast('Otázka uložena');
   navigate('#/admin');
@@ -710,7 +998,7 @@ function saveQuestionForm(form) {
 
 function exportQuestions() {
   const quiz = quizStore.find(adminQuizId);
-  const payload = quiz.questions.map(({ text, options, correct, note }) => ({ text, options, correct, note }));
+  const payload = quiz.questions.map(({ text, type, options, correct, answer, unit, note }) => ({ text, type, options, correct, answer, unit, note }));
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `tour-de-kunka-${quiz.id}.json` });
   link.click();
@@ -738,7 +1026,7 @@ async function importQuestions(input) {
 function startGame() {
   const names = setupDraft.names.map((name, index) => name.trim() || `Hráč ${index + 1}`);
   if (gameStore.load() && !confirm('Rozehraná hra bude přepsána. Pokračovat?')) return;
-  gameStore.save(createGame(names, quizStore.find(setupDraft.quizId), setupDraft.shuffle));
+  gameStore.save(createGame(names, quizStore.find(setupDraft.quizId), setupDraft));
   navigate('#/game');
 }
 
@@ -794,6 +1082,9 @@ const clickActions = {
 const inputActions = {
   'player-name': (el) => { setupDraft.names[Number(el.dataset.index)] = el.value; },
   shuffle: (el) => { setupDraft.shuffle = el.checked; },
+  'include-bonus': (el) => { setupDraft.includeBonus = el.checked; render({ keepScroll: true }); },
+  'question-type': (el) => applyQuestionType(el.form),
+  'number-answer': recordNumberAnswer,
   quiz: (el) => { setupDraft.quizId = el.value; render({ keepScroll: true }); },
 };
 
@@ -813,10 +1104,14 @@ app.addEventListener('submit', (event) => {
   if (event.target.dataset.form === 'question') saveQuestionForm(event.target);
 });
 
+const ENTER_NAVIGATION_INPUTS = ['player-name', 'number-answer'];
+
 app.addEventListener('keydown', (event) => {
-  if (event.key !== 'Enter' || event.target.dataset.input !== 'player-name') return;
+  const inputKind = event.target.dataset.input;
+  if (event.key !== 'Enter' || !ENTER_NAVIGATION_INPUTS.includes(inputKind)) return;
   event.preventDefault();
-  const next = app.querySelector(`[data-input="player-name"][data-index="${Number(event.target.dataset.index) + 1}"]`);
+  const fields = [...app.querySelectorAll(`[data-input="${inputKind}"]`)];
+  const next = fields[fields.indexOf(event.target) + 1];
   if (next) next.focus();
   else event.target.blur();
 });
@@ -840,12 +1135,6 @@ async function updateWakeLock(shouldHold) {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') updateWakeLock(currentRoute().section === 'game');
 });
-
-const CLOCK_TICK_MS = 10000;
-const clockElement = document.getElementById('clock');
-const updateClock = () => { clockElement.textContent = new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }); };
-updateClock();
-setInterval(updateClock, CLOCK_TICK_MS);
 
 window.addEventListener('hashchange', () => render());
 const addedQuestionCount = quizStore.addNewDefaultQuestions();

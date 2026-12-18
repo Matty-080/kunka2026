@@ -24,5 +24,6 @@ Rozehraná hra i otázky se ukládají do `localStorage` prohlížeče, takže r
 1. Nahraj obsah složky do GitHub repozitáře.
 2. Settings → Pages → Source: *Deploy from a branch*, branch `main`, složka `/ (root)`.
 3. Aplikace poběží na `https://<uzivatel>.github.io/<repozitar>/`.
+4. Odkazy na `styles.css`, `questions-default.js` a `app.js` v `index.html` mají na konci `?v=…`. Při každém nasazení tuto hodnotu zvyš, aby si telefon stáhl čerstvé soubory a nezůstal u starých z mezipaměti.
 
 Lokálně stačí otevřít `index.html` v prohlížeči. Náhled v rámečku telefonu (iPhone SE / 15 / Pro Max, Android) nabízí `preview.html` – nejlépe v Chrome.

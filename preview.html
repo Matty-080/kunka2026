@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tour de Kunka – iPhone 17 Pro</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px; box-sizing: border-box; background: #1b1b1f; color: #ddd; font: 14px system-ui, sans-serif; }
+    .phone { transform-origin: top center; padding: 14px; border-radius: 48px; background: #0b0b0d; box-shadow: 0 0 0 2px #333, 0 30px 80px rgba(0, 0, 0, 0.6); }
+    iframe { display: block; border: 0; border-radius: 34px; background: #0000aa; }
+  </style>
+</head>
+<body>
+  <div class="phone"><iframe id="screen" src="index.html"></iframe></div>
+  <script>
+    const DEVICE = { width: 402, height: 874 };
+    const FRAME_PADDING = 28;
+    const PAGE_MARGIN = 40;
+    const deviceScreen = document.getElementById('screen');
+    const phone = document.querySelector('.phone');
+
+    function fitPhone() {
+      deviceScreen.width = DEVICE.width;
+      deviceScreen.height = DEVICE.height;
+      const scale = Math.min(1, (window.innerHeight - PAGE_MARGIN) / (DEVICE.height + FRAME_PADDING));
+      phone.style.transform = `scale(${scale})`;
+      phone.style.marginBottom = `${(DEVICE.height + FRAME_PADDING) * (scale - 1)}px`;
+    }
+
+    fitPhone();
+    window.addEventListener('resize', fitPhone);
+  </script>
+</body>
+</html>

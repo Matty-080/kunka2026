@@ -1,8 +1,8 @@
 window.DEFAULT_QUIZZES = [
   {
-    "id": "v2",
-    "name": "Verze 2",
-    "description": "Odladěné otázky, průběžně doplňujeme.",
+    "id": "rocnik-2026",
+    "name": "Ročník 2026",
+    "description": "Odladěné otázky pro ročník 2026.",
     "questions": [
       {
         "text": "Nejobávanější překážka Velké pardubické se dnes jmenuje Taxisův příkop. Jméno dostala kolem roku 1892 po knížeti Egonu Thurn-Taxisovi, jednom z tvůrců pardubické dostihové dráhy. Jak se jí říkalo předtím?",
@@ -113,16 +113,6 @@ window.DEFAULT_QUIZZES = [
         ],
         "correct": 0,
         "note": "Podtitul odkazuje na vysílačku Libuše, z níž radista Jiří Potůček vysílal zprávy do Londýna. Pivo se prodává i v litrové láhvi s vojensky zelenou etiketou, na které jsou Libuše, Bartoš, Valčík, Potůček a bombardér Halifax, ze kterého seskočili. Sládek Martin Vojtěch vaří i další pardubicky laděná piva: Aviatika věnovaného letci Janu Kašparovi, vánočního Perníkáře a Artura, který připomíná barona Artura Krause, „pardubického Járu Cimrmana“."
-      },
-      {
-        "text": "Pivo Silver A od Vojtěchů není obyčejný ležák ani klasické IPA, ale India Pale Lager. Co tento styl spojuje?",
-        "options": [
-          "Anglické IPA a český ležák",
-          "Belgický witbier a německý bock",
-          "Irský stout a plzeňský ležák"
-        ],
-        "correct": 0,
-        "note": "Pivovar si styl vybral záměrně: Silver A je dvanáctka s 4,9 % alkoholu, hořkostí 38 IBU a barvou 18 EBC, nachmelená odrůdami běžnými u svrchně kvašených piv, takže je aromatičtější a plnější než klasický ležák. Vaří se sedm hodin a minimálně měsíc, ideálně dva, zraje. Pivo požehnal páter Jeroným Pelikovský, který byl tou dobou knězem teprve čtyři týdny. Sládek Martin Vojtěch ho věnoval „všem hrdinům“ a přeje si, aby při ochutnávce lidé připili na ty, kdo bojovali za svobodu."
       },
       {
         "text": "Návrh pardubického obchodního domu Prior od architektky Růženy Žertové získal 1. místo na mezinárodní architektonické soutěži ještě před dokončením stavby. Kde se ta soutěž konala?",
@@ -279,13 +269,6 @@ window.DEFAULT_QUIZZES = [
         "note": "Lata Brandisová vyhrála 17. října 1937 na klisně Norma, v 56. ročníku dostihu, o sedm délek před profesionálním žokejem Willibaldem Schlagbaumem. Poprvé se na startu objevila už v roce 1927, což způsobilo velký rozruch: tehdy pětkrát spadla, pokaždé znovu nasedla a dojela pátá. Dodnes je jedinou ženou, která Velkou pardubickou vyhrála."
       },
       {
-        "text": "V roce 1975 se v Mostě po kolejích přesunul o 841 metrů kostel Nanebevzetí Panny Marie, aby ustoupil těžbě uhlí. Stavební část zajišťoval pardubický podnik Průmstav. Kolik hodin transport trval?",
-        "type": "number",
-        "answer": 646,
-        "unit": "hodin",
-        "note": "Kostel o váze zhruba 12 tisíc tun se pohyboval od 30. září do 27. října 1975. Za 646 hodin ujel 841,1 metru průměrnou rychlostí 2,16 centimetru za minutu. Zezadu ho tlačily a zepředu brzdily hydraulické válce a zvláštní čidla hlídala každou odchylku. Přesun se dostal do Guinnessovy knihy rekordů jako přeprava nejtěžšího předmětu po kolejích, strojní část dodala Škoda Plzeň."
-      },
-      {
         "text": "Velká pardubická je jedním z nejtěžších steeplechase dostihů světa. Kolik metrů měří její trať?",
         "type": "number",
         "answer": 6900,
@@ -307,5 +290,122 @@ window.DEFAULT_QUIZZES = [
         "note": "Napočítalo se prý asi 400 kulí o váze až 26 liber, k tomu přibyly zápalné granáty. Město bylo plné sena a slámy, a tak vzplanulo: shořela radnice s orlojem, klášter, obecní mlýn i pivovar a málo domů zůstalo bez poškození. Škoda se vyčíslila na 300 000 zlatých. Pardubice se ale nedobyly, protože jejich důmyslné opevnění s valy, příkopy a rondely, navazující na pernštejnské, vydrželo. Torstenson 27. října odtáhl přes Labe a po cestě vypálil hrad na Kunětické hoře."
       }
     ]
+  },
+  {
+    "id": "rocnik-2027",
+    "name": "Ročník 2027",
+    "description": "Otázky pro další ročník, průběžně doplňujeme.",
+    "questions": [
+      {
+        "text": "Jak se jmenovala akce na výstavbu stadionu, na kterou přispívali občané prostřednictvím kuponů?",
+        "options": [
+          "Cihla pro zimní stadion",
+          "Družstvo městského stadionu",
+          "Koruna pro pardubický led"
+        ],
+        "correct": 0,
+        "note": "Lidé mohli stavbu podpořit koupí symbolických sbírkových kuponů, každý z nich byl vlastně jednou „cihlou“ do základů nového stadionu. Díky téhle občanské sbírce vznikla vedle letního stadionu první umělá ledová plocha v Pardubicích, tehdy ještě nekrytá. Slavnostně se otevřela 20. prosince 1947 na místě, kde dnes stojí ENTERIA arena."
+      },
+      {
+        "text": "Mezi první sportovce, kteří ledovou plochu na novém stadionu po jeho otevření 20.12.1947 v rámci velké akce využili, patřili:",
+        "options": [
+          "Krasobruslaři při Mistrovství Československa",
+          "Rychlobruslaři při novoročním závodu o Pohár města Pardubic",
+          "Československá hokejová reprezentace v přípravě na olympiádu ve Svatém Mořici"
+        ],
+        "correct": 0,
+        "note": "Mistrovství Československa v krasobruslení bylo slavnostní zahajovací akcí nového stadionu, v historických statistikách se ale vede jako ročník 1948, tedy sezóna 1947/1948. Hlavním lákadlem byl souboj tří největších československých hvězd: Áji Vrzáňové, která se připravovala v Londýně, Jiřiny Nekolové, trénující v Kanadě, a Dagmar Lerchové z Prahy. V dramatickém závodě žen zvítězila Ája Vrzáňová. Šampionát prý odstartoval velký rozmach pardubického krasobruslení pod hlavičkou oddílu Rapid Pardubice."
+      },
+      {
+        "text": "Jak se jmenuje autor, který v Pardubicích opravuje rozbité chodníky barevnými mozaikami?",
+        "options": [
+          "Martin Krejčík",
+          "Matěj Krajíček",
+          "Jakub Kratochvíl"
+        ],
+        "correct": 1,
+        "note": "Matěj Krajíček je student umění, který s mozaikami začal v Ostravě jako součást bakalářské práce na fakultě umění. V Pardubicích pokračuje od června 2025 a mozaiky najdeš třeba u Sokolovny, u zámku, v Kostelní ulici nebo poblíž Zlaté štiky. Rozbitou díru vymete, vylije cementem a z nalámaných kachliček z blešáků poskládá obrázek. Jedna mozaika mu zabere i celý den práce."
+      },
+      {
+        "text": "Jak se jmenuje pardubické studio, které pro Pardubický kraj navrhlo novou vizuální identitu pro rok 2027?",
+        "options": [
+          "Studio Erb",
+          "Studio Sora",
+          "Identity"
+        ],
+        "correct": 2,
+        "note": "Nová identita vychází z krajského znaku, tedy z českého lva, moravské orlice a pardubického koně, a doplňuje je zkratkové slovo PARK, vzniklé z prvních tří písmen slova Pardubický a písmene K z kraje. Stojí v poli, kde je v oficiálním znaku globus s lyrou. Doprovází ji slogan „Sobě i světu nablízku“ a geometrické písmo Sora. Pole s koněm se při regionální komunikaci dá nahradit znakem města, třeba Chrudimi, Svitav nebo Litomyšle. Veřejně ji kraj představil 18. prosince 2026."
+      },
+      {
+        "text": "Co je hlavním motivem místo křesťanských křížů v pardubickém krematoriu, podle návrhu Františka Kysely?",
+        "options": [
+          "Lipové květy",
+          "Dubové listy",
+          "Vavřínové věnce"
+        ],
+        "correct": 0,
+        "note": "Lípa tu symbolizuje nesmrtelnost národa. Po vzniku Československa byla kremace vnímána jako moderní, občanský rituál, a proto Kysela navrhl interiér jako „chrám přírody a národa“ bez křesťanských symbolů. Stylizované lipové listy a květy se opakují v barevných dekorativních pásech na stěnách a kolem oblouku obřadní síně. Klenba je podle popisů modrá s žlutými hvězdami a zábradlí kruchty tvoří vyřezávané dřevo, které cituje lidovou architekturu."
+      },
+      {
+        "text": "Jaký další název nese ocelový most přes Chrudimku, který je známý pod zlidovělým jménem Zeleňák a v roce 2020 byl zrekonstruován?",
+        "options": [
+          "Gočárův most",
+          "Weissův most",
+          "Kohnův most"
+        ],
+        "correct": 2,
+        "note": "Most nemá oficiální pojmenování. Název Kohnův most je doložený už z roku 1926 a vychází z Kohnovy mostní soustavy, kterou používala armáda první republiky. Přezdívka Zeleňák vznikla podle zeleného nátěru, stejný princip má nedaleký Červeňák. Most patřil k úzkorozchodné vojenské dráze Špitálka. Město ho s bývalým cvičištěm získalo od armády v roce 2019, v roce 2020 prošel opravou a v prosinci se vrátil do provozu pro pěší a cyklisty."
+      },
+      {
+        "text": "Dne 3. prosince 1960 přenesli technici pardubické Tesly obraz z improvizovaného studia v továrně do sálu hotelu Stalingrad, dnešního Grandu. Čím byl tento pokus v Československu průkopnický?",
+        "options": [
+          "Byl to první barevný televizní přenos",
+          "Byl to první pokus o vysílání druhého televizního programu",
+          "Byl to první pokus o teletext"
+        ],
+        "correct": 1,
+        "note": "Šlo o první přenos v pátém televizním pásmu v Československu, tedy o vyzkoušení technologie pro budoucí druhý program. Účastníci okresní konference Československého svazu mládeže sledovali přenos na novém televizoru Tesla Lotos z pardubické produkce. Vysílalo se na frekvenci 612 MHz s výkonem asi 1 watt a kamera byla československé výroby. Pravidelného vysílání druhého programu se přitom domácnosti dočkaly až v roce 1970."
+      },
+      {
+        "text": "Která opera zazněla jako první v nově postaveném pardubickém divadle 12. prosince 1909?",
+        "options": [
+          "Hubička od Bedřicha Smetany",
+          "Prodaná nevěsta od Bedřicha Smetany",
+          "Rusalka od Antonína Dvořáka"
+        ],
+        "correct": 0,
+        "note": "Hubičku nastudovaly pardubické pěvecké spolky Pernštýn a Ludmila spolu s Pardubickým hudebním sdružením. Orchestr řídil Vojtěch Lautner a hostem byl profesionální operní pěvec Leon Geitler v roli Lukáše. Nejdražší místo stálo podle dochovaného plakátu 12 korun. Zájem byl tak velký, že se představení muselo opakovat. Budovu navrhl architekt Antonín Balšánek a město na vlastní divadlo čekalo téměř tři desetiletí."
+      },
+      {
+        "text": "Kde v Pardubicích pronesl Alois Rašín 10. prosince 1922 svůj poslední veřejný politický projev, necelý měsíc před atentátem?",
+        "options": [
+          "V hotelu Grand",
+          "V hotelu Veselka",
+          "V hotelu Zlatá štika"
+        ],
+        "correct": 2,
+        "note": "Rašín vystoupil před mladými členy Československé národní demokracie a ostře kritizoval ty, kdo za zásluhy o vznik republiky požadovali odměny a privilegia. Zazněla tu jeho věta „Za to, co se dělá pro národ, se neplatí.“ Atentát na něj se stal 5. ledna 1923 v Praze a zraněním podlehl 18. února. Pamětní deska na hotelu v Husově ulici byla odhalena v roce 1930 a v roce 2004 přibyla její doplněná podoba s plaketou sochaře Jaroslava Brože."
+      },
+      {
+        "text": "Co bylo 30. listopadu 1960 slavnostně uvedeno do provozu na střeše budovy s mléčným barem „Mlíčňákem“ na rohu třídy Míru a Pernerovy ulice?",
+        "options": [
+          "Siréna civilní obrany",
+          "Světelné noviny",
+          "Společná televizní anténa pro okolní domy"
+        ],
+        "correct": 1,
+        "note": "Pardubice se staly teprve pátým městem v Československu, které mělo pohyblivé světelné noviny. Panel zobrazoval večerní aktuality, krátké zprávy a pozvánky na kulturní akce a na dobových snímcích přesahuje římsu střechy. Za jejich zprovozněním stál mimo jiné mladý Aleš Voves, pozdější rozhlasový redaktor a moderátor. Zpočátku šlo o velkou veřejnou senzaci, ale provoz po poměrně krátké době tiše zanikl."
+      }
+    ]
   }
 ];
+
+window.DEFAULT_QUIZ_MIGRATIONS = {
+  "renamedQuizIds": {
+    "v2": "rocnik-2026"
+  },
+  "retiredQuestionPrefixes": [
+    "Pivo Silver A od Vojtěchů není obyčejný ležák",
+    "V roce 1975 se v Mostě"
+  ]
+};

@@ -1,4 +1,6 @@
-const STORAGE_KEYS = { quizzes: 'tdk.quizzes.v1', game: 'tdk.game.v2', seenDefaults: 'tdk.seenDefaults.v1' };
+const STORAGE_KEYS = { quizzes: 'tdk.quizzes.v1', game: 'tdk.game.v2', seenDefaults: 'tdk.seenDefaults.v1', appliedRetirements: 'tdk.appliedRetirements.v1', unlocked: 'tdk.unlocked' };
+const PROTECTED_QUIZ_IDS = ['rocnik-2027'];
+const PASSWORD_SHA256 = '8c43a464a58ee84b36a32ad609fc6901c0b9fe022ddbba99daaf8ad1ccb09b66';
 const OPTION_LETTERS = ['A', 'B', 'C'];
 const CASTLE_ART = String.raw`
                  /\                  
@@ -72,6 +74,21 @@ const storage = {
     localStorage.removeItem(key);
   },
 };
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+const passwordAccess = {
+  isUnlocked: () => sessionStorage.getItem(STORAGE_KEYS.unlocked) === 'yes',
+  unlock: () => sessionStorage.setItem(STORAGE_KEYS.unlocked, 'yes'),
+  async accepts(password) {
+    return (await sha256Hex(password)) === PASSWORD_SHA256;
+  },
+};
+
+const isQuizLocked = (quiz) => PROTECTED_QUIZ_IDS.includes(quiz.id) && !passwordAccess.isUnlocked();
 
 const createId = () => Math.random().toString(36).slice(2, 10);
 
@@ -152,6 +169,39 @@ function addNewDefaultsTo(quizzes) {
   }, 0);
 }
 
+const defaultMigrations = () => ({ renamedQuizIds: {}, retiredQuestionPrefixes: [], ...window.DEFAULT_QUIZ_MIGRATIONS });
+
+function renameMigratedQuizzes(quizzes) {
+  const defaults = defaultQuizzes();
+  return Object.entries(defaultMigrations().renamedQuizIds).reduce((renamedCount, [oldId, newId]) => {
+    const quiz = quizzes.find((candidate) => candidate.id === oldId);
+    const target = defaults.find((candidate) => candidate.id === newId);
+    if (!quiz || !target || quizzes.some((candidate) => candidate.id === newId)) return renamedCount;
+    Object.assign(quiz, { id: newId, name: target.name, description: target.description });
+    return renamedCount + 1;
+  }, 0);
+}
+
+const appliedRetirements = {
+  load: () => new Set(storage.load(STORAGE_KEYS.appliedRetirements, [])),
+  save: (prefixes) => storage.save(STORAGE_KEYS.appliedRetirements, [...prefixes]),
+};
+
+function removeRetiredQuestions(quizzes) {
+  const applied = appliedRetirements.load();
+  const pending = defaultMigrations().retiredQuestionPrefixes.filter((prefix) => !applied.has(prefix));
+  if (!pending.length) return 0;
+  const isRetired = (question) => pending.some((prefix) => question.text.startsWith(prefix));
+  const removedCount = quizzes.reduce((sum, quiz) => {
+    const remaining = quiz.questions.filter((question) => !isRetired(question));
+    const removed = quiz.questions.length - remaining.length;
+    quiz.questions = remaining;
+    return sum + removed;
+  }, 0);
+  appliedRetirements.save([...applied, ...pending]);
+  return removedCount;
+}
+
 function removeRetiredQuizzes(quizzes) {
   const defaults = defaultQuizzes();
   if (!defaults.length) return 0;
@@ -175,9 +225,9 @@ const quizStore = {
   },
   addNewDefaultQuestions() {
     const quizzes = this.all();
-    const removedCount = removeRetiredQuizzes(quizzes);
+    const migratedCount = renameMigratedQuizzes(quizzes) + removeRetiredQuizzes(quizzes) + removeRetiredQuestions(quizzes);
     const addedCount = addNewDefaultsTo(quizzes);
-    if (addedCount || removedCount) this.saveAll(quizzes);
+    if (addedCount || migratedCount) this.saveAll(quizzes);
     seenDefaults.saveAllCurrent();
     return addedCount;
   },
@@ -422,8 +472,9 @@ function currentRoute() {
 
 function render({ keepScroll = false } = {}) {
   const { section, sub, quizId, id } = currentRoute();
+  const adminScreens = { edit: () => renderEditor(quizId, id), quiz: () => renderAdmin(quizId) };
   const screens = {
-    admin: () => (sub === 'edit' ? renderEditor(quizId, id) : renderAdmin()),
+    admin: () => (passwordAccess.isUnlocked() ? adminScreens[sub] || renderAdminHub : renderAdminLogin)(),
     setup: renderSetup,
     game: renderGame,
   };
@@ -468,7 +519,7 @@ function renderHome() {
       <div class="hero">
         <pre class="hero-castle" aria-hidden="true">${renderCastle()}</pre>
         <h1 class="hero-title">TOUR DE <span>KUNKA</span></h1>
-        <div class="hero-badge">verze 1.4</div>
+        <div class="hero-badge">verze 1.5</div>
         <p class="hero-subtitle">Příběhy, lidé, místa a zajímavosti z&nbsp;Pardubic a okolí. A, B, nebo C?</p>
       </div>
       <div class="stack">
@@ -478,11 +529,6 @@ function renderHome() {
         <a class="btn btn-ghost btn-lg" href="#/admin">Správa otázek <span class="pill">${totalQuestions}&nbsp;${pluralizeQuestions(totalQuestions)}</span></a>
       </div>
     </section>`;
-}
-
-function quizTabsHtml(quizzes, selectedId) {
-  return quizzes.map((quiz) => `
-    <button class="tab ${quiz.id === selectedId ? 'active' : ''}" data-action="select-quiz" data-id="${quiz.id}">${escapeHtml(quiz.name)} <span class="tab-count">${quiz.questions.length}</span></button>`).join('');
 }
 
 function answerBadgeHtml(question) {
@@ -511,9 +557,58 @@ function questionItemHtml(question, number, group) {
 
 const questionListHtml = (group) => `<ol class="q-list">${group.map((question, index) => questionItemHtml(question, index + 1, group)).join('')}</ol>`;
 
-function renderAdmin() {
-  const quizzes = quizStore.all();
-  const quiz = quizStore.find(adminQuizId);
+function passwordFormHtml(title) {
+  return `
+    <form class="card password-form" data-form="password">
+      <h2 class="card-title">${escapeHtml(title)}</h2>
+      <label class="field">
+        <span class="field-label">Heslo</span>
+        <input type="password" name="password" autocomplete="off" autocapitalize="off" required>
+      </label>
+      <button type="submit" class="btn btn-primary">Odemknout</button>
+    </form>`;
+}
+
+function renderAdminLogin() {
+  app.innerHTML = `
+    ${topBar({ title: 'Správa otázek', backHash: '#/' })}
+    <section class="stack">${passwordFormHtml('Správa otázek je chráněná heslem')}</section>`;
+  app.querySelector('input[name="password"]').focus();
+}
+
+async function submitPassword(form) {
+  const passwordInput = form.elements.password;
+  if (await passwordAccess.accepts(passwordInput.value)) {
+    passwordAccess.unlock();
+    return render();
+  }
+  showToast('Špatné heslo');
+  passwordInput.value = '';
+  passwordInput.focus();
+}
+
+const adminQuizHash = (quizId) => `#/admin/quiz/${quizId}`;
+
+function adminQuizCardHtml(quiz) {
+  return `
+    <a class="quiz-card quiz-card-link" href="${adminQuizHash(quiz.id)}">
+      <span class="quiz-card-title">${escapeHtml(quiz.name)} · ${quizSizeLabel(quiz)}</span>
+      <span class="muted">${escapeHtml(quiz.description)}</span>
+    </a>`;
+}
+
+function renderAdminHub() {
+  app.innerHTML = `
+    ${topBar({ title: 'Správa otázek', backHash: '#/' })}
+    <section class="stack">
+      <h2 class="section-title">Vyber ročník</h2>
+      <div class="quiz-choices">${quizStore.all().map(adminQuizCardHtml).join('')}</div>
+    </section>`;
+}
+
+function renderAdmin(quizId) {
+  const quiz = quizStore.find(quizId);
+  if (quiz.id !== quizId) return navigate('#/admin');
   adminQuizId = quiz.id;
   const bonusQuestions = bonusQuestionsOf(quiz);
   const regularQuestions = quiz.questions.filter((question) => !isNumberQuestion(question));
@@ -523,9 +618,8 @@ function renderAdmin() {
       ${questionListHtml(bonusQuestions)}` : '';
 
   app.innerHTML = `
-    ${topBar({ title: 'Správa otázek', backHash: '#/' })}
+    ${topBar({ title: escapeHtml(quiz.name), backHash: '#/admin' })}
     <section class="stack">
-      ${quizzes.length > 1 ? `<div class="tabs">${quizTabsHtml(quizzes, quiz.id)}</div>` : ''}
       ${quiz.description ? `<p class="quiz-description">${escapeHtml(quiz.description)}</p>` : ''}
       <a class="btn btn-primary" href="#/admin/edit/${quiz.id}/new">+ Přidat otázku</a>
       <h2 class="section-title">Otázky A / B / C <span class="muted">${regularQuestions.length}</span></h2>
@@ -547,14 +641,14 @@ function renderEditor(quizId, id) {
   const isNew = id === 'new';
   const quiz = quizStore.find(quizId);
   const question = isNew ? normalizeQuestion({}) : questionStore.find(quiz.id, id);
-  if (!question) return navigate('#/admin');
+  if (!question) return navigate(adminQuizHash(quiz.id));
   adminQuizId = quiz.id;
   const position = isNew ? quiz.questions.length + 1 : quiz.questions.findIndex((candidate) => candidate.id === id) + 1;
 
   app.innerHTML = `
-    ${topBar({ title: isNew ? 'Nová otázka' : `Otázka ${position}`, backHash: '#/admin' })}
+    ${topBar({ title: isNew ? 'Nová otázka' : `Otázka ${position}`, backHash: adminQuizHash(quiz.id) })}
     <form class="stack" data-form="question" data-id="${question.id}" data-quiz="${quiz.id}">
-      <p class="quiz-description">Test: ${escapeHtml(quiz.name)}</p>
+      <p class="quiz-description">${escapeHtml(quiz.name)}</p>
       <label class="field">
         <span class="field-label">Znění otázky</span>
         <textarea name="text" class="textarea-question" rows="8" required placeholder="Např. Kde se narodil…">${escapeHtml(question.text)}</textarea>
@@ -625,10 +719,15 @@ function quizChoicesHtml(quizzes, selectedId) {
     <label class="quiz-choice">
       <input type="radio" name="quiz" value="${quiz.id}" data-input="quiz" ${quiz.id === selectedId ? 'checked' : ''}>
       <span class="quiz-card">
-        <span class="quiz-card-title">${escapeHtml(quiz.name)} · ${quizSizeLabel(quiz)}</span>
+        <span class="quiz-card-title">${escapeHtml(quiz.name)} · ${quizSizeLabel(quiz)}${PROTECTED_QUIZ_IDS.includes(quiz.id) ? ' · heslo' : ''}</span>
         <span class="muted">${escapeHtml(quiz.description)}</span>
       </span>
     </label>`).join('');
+}
+
+function startButtonLabel(questionCount, isLocked) {
+  if (isLocked) return 'Nejdřív zadej heslo';
+  return questionCount ? `Spustit kvíz · ${questionCount} ${pluralizeQuestions(questionCount)}` : 'Nejdřív přidej otázky';
 }
 
 function renderSetup() {
@@ -636,6 +735,7 @@ function renderSetup() {
   const quiz = quizStore.find(setupDraft.quizId);
   setupDraft.quizId = quiz.id;
   const questionCount = buildQuestionSequence(quiz, setupDraft).length;
+  const isLocked = isQuizLocked(quiz);
   const nameInputs = setupDraft.names.map((name, index) => `
     <label class="player-input">
       <span class="player-input-number">${index + 1}</span>
@@ -649,6 +749,7 @@ function renderSetup() {
         <h2 class="card-title">Test</h2>
         <div class="quiz-choices">${quizChoicesHtml(quizzes, quiz.id)}</div>
       </div>
+      ${isLocked ? passwordFormHtml(`${quiz.name} je chráněný heslem`) : ''}
       <div class="card">
         <h2 class="card-title">Počet účastníků</h2>
         <div class="stepper">
@@ -673,8 +774,8 @@ function renderSetup() {
         <span class="switch" aria-hidden="true"></span>
       </label>` : ''}
       <div class="actionbar">
-        <button class="btn btn-primary btn-lg" data-action="start-game" ${questionCount ? '' : 'disabled'}>
-          ${questionCount ? `Spustit kvíz · ${questionCount} ${pluralizeQuestions(questionCount)}` : 'Nejdřív přidej otázky'}
+        <button class="btn btn-primary btn-lg" data-action="start-game" ${questionCount && !isLocked ? '' : 'disabled'}>
+          ${startButtonLabel(questionCount, isLocked)}
         </button>
       </div>
     </section>`;
@@ -993,7 +1094,7 @@ function saveQuestionForm(form) {
   }
   questionStore.upsert(form.dataset.quiz, question);
   showToast('Otázka uložena');
-  navigate('#/admin');
+  navigate(adminQuizHash(form.dataset.quiz));
 }
 
 function exportQuestions() {
@@ -1024,9 +1125,11 @@ async function importQuestions(input) {
 }
 
 function startGame() {
+  const quiz = quizStore.find(setupDraft.quizId);
+  if (isQuizLocked(quiz)) return showToast('Nejdřív zadej heslo');
   const names = setupDraft.names.map((name, index) => name.trim() || `Hráč ${index + 1}`);
   if (gameStore.load() && !confirm('Rozehraná hra bude přepsána. Pokračovat?')) return;
-  gameStore.save(createGame(names, quizStore.find(setupDraft.quizId), setupDraft));
+  gameStore.save(createGame(names, quiz, setupDraft));
   navigate('#/game');
 }
 
@@ -1037,7 +1140,6 @@ function resizePlayerCount(offset) {
 }
 
 const clickActions = {
-  'select-quiz': (el) => { adminQuizId = el.dataset.id; render({ keepScroll: true }); },
   'edit-question': (el) => navigate(`#/admin/edit/${adminQuizId}/${el.dataset.id}`),
   'move-question': (el) => { questionStore.move(adminQuizId, el.dataset.id, Number(el.dataset.offset)); render({ keepScroll: true }); },
   'delete-question': (el) => {
@@ -1101,7 +1203,8 @@ app.addEventListener('change', (event) => {
 
 app.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (event.target.dataset.form === 'question') saveQuestionForm(event.target);
+  const submitHandlers = { question: saveQuestionForm, 'password': submitPassword };
+  submitHandlers[event.target.dataset.form]?.(event.target);
 });
 
 const ENTER_NAVIGATION_INPUTS = ['player-name', 'number-answer'];
